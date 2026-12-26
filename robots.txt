@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://agafaysaharaquad-beep.github.io/morocco-transfer-routes/sitemap.xml
