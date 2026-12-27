@@ -1,0 +1,25 @@
+name: Copy images
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/images.yml]
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download own site images
+        run: |
+          for f in essaouira.jpg tours/tizi-n-tichka-pass-high-atlas.webp hero.jpg chefchaouen.jpg gallery/marrakech-airport-arrivals-hall.webp riad.jpg gallery/marrakech-menara-airport-terminal-1.webp marrakech-to-fes-distance-how-to-get-there.webp tours/taourirt-kasbah-ouarzazate.webp tours/ait-ben-haddou-kasbah.webp tours/draa-valley-agdz-palm-grove.webp tours/dades-gorges-valley.webp tours/todra-gorges-tinghir.webp tours/erg-chebbi-sunset-merzouga.webp atlas.jpg ourika.jpg ouzoud.jpg agafay.jpg marrakech.jpg home-hero.jpg; do
+            mkdir -p "images/$(dirname "$f")"
+            curl -fsSL --retry 4 --retry-delay 5 -o "images/$f" "https://marrakechatlastransfer.com/images/$f"
+            file --mime-type -b "images/$f" | grep -q '^image/'
+            sleep 1
+          done
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add images && git commit -m "Host images in the repository" && git push
